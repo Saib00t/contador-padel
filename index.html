@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Contador de pádel</title>
+<meta name="claude:search" content="Contador de puntos para partidos de pádel, pensado para el celular. Se toca la mitad de la cancha de la pareja que ganó el punto y lleva solo los puntos, games, sets, tie-break y quién saca. Tiene deshacer, punto de oro, ventajas o star point, super tie-break y lista de partidos guardados. Se ve como una cancha azul con la red en el medio. También: marcador, tanteador, padel scoreboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f5fe6">
+<meta name="apple-mobile-web-app-title" content="Pádel">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:"Saira Condensed";font-weight:500;font-display:swap;src:url(fonts/saira-condensed-latin-ext-500.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Saira Condensed";font-weight:500;font-display:swap;src:url(fonts/saira-condensed-latin-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Saira Condensed";font-weight:600;font-display:swap;src:url(fonts/saira-condensed-latin-ext-600.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Saira Condensed";font-weight:600;font-display:swap;src:url(fonts/saira-condensed-latin-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Saira Condensed";font-weight:800;font-display:swap;src:url(fonts/saira-condensed-latin-ext-800.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Saira Condensed";font-weight:800;font-display:swap;src:url(fonts/saira-condensed-latin-800.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--a:#1f5fe6;--b:#1546b4;--deep:#0b2566;--ball:#dcf53a;--ink:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:var(--deep);color:var(--ink);font:600 17px/1.35 "Saira Condensed","Arial Narrow",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--ball);outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr)}
+.half{position:relative;display:block;width:100%;padding:0;overflow:hidden;background:var(--a);text-align:left}
+#h1{background:var(--b)}
+.half:active{filter:brightness(1.15)}
+.half i{position:absolute;background:#fff;opacity:.28}
+.half .sv{left:0;right:0;height:3px}.half .ct{left:50%;width:3px;margin-left:-1.5px}
+#h0 .sv{top:24%}#h0 .ct{top:24%;bottom:0}
+#h1 .sv{bottom:24%}#h1 .ct{bottom:24%;top:0}
+.info{position:absolute;left:0;right:0;display:flex;align-items:center;gap:10px;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));height:52px}
+#h0 .info{top:max(8px,env(safe-area-inset-top))}#h1 .info{bottom:max(8px,env(safe-area-inset-bottom))}
+.nm{flex:1;font-size:24px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{flex:none;width:20px;height:20px;border-radius:50%;background:var(--ball);visibility:hidden}
+.srv .dot{visibility:visible}
+.sets{display:flex;gap:6px}
+.sets b{min-width:36px;height:44px;padding:0 6px;display:grid;place-items:center;font-size:27px;font-weight:600;background:#0004;border-radius:6px}
+.sets b.now{background:#fff;color:#0b2566;font-weight:800}
+.sets b.won{color:var(--ball)}
+.pt{position:absolute;inset:0;display:grid;place-items:center;font-size:min(27vh,52vw);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+#h0 .pt{padding-top:44px}#h1 .pt{padding-bottom:44px}
+.half.hot .pt{color:var(--ball)}
+nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;min-height:64px;padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:#fff;color:#0b2566}
+nav p{margin:0;text-align:center;font-size:19px;line-height:1.15}
+nav p small{display:block;font-size:15px;font-weight:500}
+nav button{height:48px;padding:0 14px;border-radius:8px;background:#0b2566;color:#fff;font-size:18px}
+nav button:focus-visible{outline-color:#0b2566;outline-offset:2px}
+nav button:disabled{opacity:.35;cursor:default}
+@media (orientation:landscape) and (max-height:560px){
+main{grid-template:minmax(0,1fr) auto/1fr 1fr}
+nav{grid-row:2;grid-column:1/3;min-height:56px;padding-block:4px max(4px,env(safe-area-inset-bottom))}
+#h1 .info{bottom:auto;top:8px}#h1 .sv{bottom:auto;top:24%}#h1 .ct{top:24%;bottom:0}#h1 .pt{padding:44px 0 0}.pt{font-size:min(52vh,30vw)}
+}
+</style>
+<main>
+<button class="half" id="h0"><i class="sv"></i><i class="ct"></i><span class="info"><span class="dot"></span><span class="nm"></span><span class="sets"></span></span><span class="pt" aria-live="polite">0</span></button>
+<nav><button id="undo">Deshacer</button><p id="msg"></p><button id="menu">Menú</button></nav>
+<button class="half" id="h1"><i class="sv"></i><i class="ct"></i><span class="info"><span class="dot"></span><span class="nm"></span><span class="sets"></span></span><span class="pt" aria-live="polite">0</span></button>
+</main>
+
+<style>
+dialog{width:min(460px,calc(100% - 24px));max-height:calc(100% - 24px);overflow-y:auto;padding:20px;border:0;border-radius:14px;background:#fff;color:#0b2566;color-scheme:light;-webkit-user-select:text;user-select:text}
+dialog::backdrop{background:#04103acc}
+h1,h2{margin:0;font-weight:800;line-height:1.1}h1{font-size:32px;outline:0!important}h2{font-size:22px;margin-top:22px}
+dialog p{margin:6px 0 0;font-weight:500}
+label{display:block;margin-top:12px}
+dialog input,dialog select,dialog textarea{display:block;width:100%;height:46px;margin-top:4px;padding:0 10px;border:2px solid #9fb2df;border-radius:8px;background:#fff;color:#0b2566}
+dialog :focus-visible{outline-color:#1f5fe6;outline-offset:1px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.act{display:grid;gap:10px;margin-top:20px}
+.act button,#list button{min-height:48px;border-radius:8px;background:#e4ebfb;color:#0b2566}
+.act .go{background:var(--ball);font-weight:800;font-size:20px}
+#list div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #cfd9f1}
+#list small{display:block;font-weight:500;font-size:15px}
+#list button{min-height:44px;padding:0 12px}
+dialog textarea{height:76px;padding:8px 10px;resize:none;user-select:text;-webkit-user-select:text}
+#list .bt{display:flex;gap:6px}
+#list .nt,#list textarea{grid-column:1/-1;margin:0}
+#list .nt{font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<dialog id="dlg" aria-labelledby="dt">
+<h1 id="dt" tabindex="-1" autofocus>Partido</h1><p id="res"></p>
+<div class="two">
+<label for="n0">Pareja de arriba<input id="n0" maxlength="24" autocomplete="off"></label>
+<label for="n1">Pareja de abajo<input id="n1" maxlength="24" autocomplete="off"></label>
+</div>
+<label for="note">Nota del partido<textarea id="note" maxlength="300" placeholder="Contra quién, dónde, mucho calor…"></textarea></label>
+<h2>Reglas</h2><p id="rnote">Los cambios valen para el próximo partido.</p>
+<div class="two">
+<label for="sets">Duración<select id="sets"><option value="2">Al mejor de 3</option><option value="1">Un set</option><option value="0">Libre, sin final</option></select></label>
+<label for="deuce">En 40 iguales<select id="deuce"><option value="oro">Punto de oro</option><option value="ven">Ventajas</option><option value="star">Star point</option></select></label>
+<label for="third">Tercer set<select id="third"><option value="set">Set completo</option><option value="sup">Super tie-break a 10</option></select></label>
+<label for="first">Saca primero<select id="first"><option value="0">Arriba</option><option value="1">Abajo</option></select></label>
+</div>
+<div class="act"><button class="go" id="new">Empezar partido nuevo</button><button id="save">Guardar resultado y empezar otro</button><button id="close">Volver al partido</button></div>
+<h2 id="lh">Partidos guardados</h2><div id="list"></div>
+</dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),KEY='padel-contador-1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const base=()=>({names:['Nosotros','Ellos'],next:{sets:2,deuce:'oro',third:'set',first:0},cfg:null,h:'',note:'',log:[]});
+let S=base(),last=0,ask=0,lock=null,ed=-1,del=-1;
+
+/* Todo el marcador sale de repetir la lista de puntos: deshacer es sacar el último. */
+function play(h,c){
+  let sets=[],won=[0,0],g=[0,0],p=[0,0],srv=+c.first,tb=0,over=-1,side=false;
+  const endSet=(t,s)=>{sets.push(s);won[t]++;g=[0,0];p=[0,0];tb=0;
+    if(c.sets&&won[t]>=c.sets)over=t;
+    else if(c.sets==2&&c.third=='sup'&&won[0]==1&&won[1]==1)tb=10};
+  for(const ch of h){
+    if(over>=0)break;
+    const t=+ch,o=1-t;p[t]++;side=false;
+    if(tb){
+      if(p[t]>=tb&&p[t]-p[o]>=2){const sup=tb==10;const s=sup?[p[0],p[1]]:[g[0],g[1]];if(!sup)s[t]++;srv=1-srv;side=true;endSet(t,s)}
+      else side=(p[0]+p[1])%6==0;
+      continue}
+    const d=p[t]-p[o];
+    if(p[t]>=4&&(d>=2||c.deuce=='oro'||(c.deuce=='star'&&p[t]>=6))){
+      g[t]++;p=[0,0];srv=1-srv;side=(g[0]+g[1])%2==1;
+      if(g[t]>=6&&g[t]-g[o]>=2)endSet(t,[g[0],g[1]]);
+      else if(g[0]==6&&g[1]==6)tb=7}
+  }
+  const n=p[0]+p[1],now=tb&&((n+1)>>1)%2?1-srv:srv;
+  let lab;
+  if(tb)lab=p.map(String);
+  else if(p[0]>=3&&p[1]>=3)lab=p[0]==p[1]?['40','40']:p[0]>p[1]?['V','40']:['40','V'];
+  else lab=p.map(x=>['0','15','30','40'][x]);
+  const eq=!tb&&p[0]==p[1],gold=eq&&((c.deuce=='oro'&&p[0]==3)||(c.deuce=='star'&&p[0]==5));
+  return{sets,won,g,p,tb,over,side,srv:now,lab,gold,deuce:eq&&p[0]>=3};
+}
+const score=r=>[...r.sets,...(r.over<0&&(r.g[0]||r.g[1])?[r.g]:[])].map(s=>s.join('-')).join('  ');
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+function draw(){
+  const r=play(S.h,S.cfg);
+  for(const t of[0,1]){
+    const el=$('h'+t),q=s=>el.querySelector(s);
+    q('.nm').textContent=S.names[t];
+    q('.pt').textContent=r.over>=0?r.won[t]:r.lab[t];
+    q('.sets').innerHTML=r.sets.map(s=>`<b class="${s[t]>s[1-t]?'won':''}">${s[t]}</b>`).join('')+(r.over<0&&r.tb!=10?`<b class="now">${r.g[t]}</b>`:'');
+    el.classList.toggle('srv',r.over<0&&r.srv==t);
+    el.classList.toggle('hot',r.gold||r.lab[t]=='V');
+    el.setAttribute('aria-label',`Punto para ${S.names[t]}. Puntos ${r.lab[t]}, games ${r.g[t]}, sets ${r.won[t]}`);
+  }
+  let m,s='';
+  if(r.over>=0){m='Partido terminado';s=S.names[r.over]+', '+score(r)}
+  else{
+    m=r.gold?(S.cfg.deuce=='oro'?'Punto de oro':'Star point'):r.tb==10?'Super tie-break':r.tb?'Tie-break':r.deuce?'Iguales':'Saca '+S.names[r.srv];
+    s=r.side&&S.h?'Cambio de lado':S.h?(m.startsWith('Saca')?'':'Saca '+S.names[r.srv]):'Tocá la mitad que ganó el punto';
+  }
+  $('msg').textContent=m;if(s){const e=document.createElement('small');e.textContent=s;$('msg').append(e)}
+  $('undo').disabled=!S.h;
+}
+async function awake(){try{if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}catch(e){}}
+function point(t){
+  const now=Date.now();if(now-last<350)return;last=now;awake();
+  if(play(S.h,S.cfg).over>=0)return open();
+  S.h+=t;store();draw();
+  if(play(S.h,S.cfg).over>=0)open();
+}
+function open(){
+  const r=play(S.h,S.cfg);
+  $('dt').textContent=r.over>=0?'Ganó '+S.names[r.over]:'Partido';
+  $('res').textContent=S.h?score(r)||'Primer game en juego':'Todavía no hay puntos.';
+  $('n0').value=S.names[0];$('n1').value=S.names[1];$('note').value=S.note;
+  for(const k in S.next)$(k).value=S.next[k];
+  $('rnote').hidden=!S.h;
+  $('save').hidden=!S.h;$('new').hidden=r.over>=0;
+  $('save').className=r.over>=0?'go':'';
+  ask=0;ed=del=-1;$('new').textContent=S.h?'Empezar partido nuevo':'Empezar';
+  logs();if(!$('dlg').open)$('dlg').showModal();
+}
+function logs(){
+  $('lh').hidden=!S.log.length;
+  $('list').innerHTML=S.log.map((l,i)=>`<div><span>${esc(l.n[0])} vs. ${esc(l.n[1])}<small>${esc(l.d)}, ${esc(l.s)}</small></span><span class="bt"><button data-e="${i}">${i==ed?'Listo':l.m?'Editar':'Nota'}</button><button data-i="${i}">${i==del?'¿Seguro?':'Borrar'}</button></span>${i==ed?`<textarea data-n="${i}" maxlength="300" aria-label="Nota">${esc(l.m||'')}</textarea>`:l.m?`<p class="nt">${esc(l.m)}</p>`:''}</div>`).join('');
+}
+function fresh(){if(S.h)S.note='';S.h='';S.cfg={...S.next};store();draw();$('dlg').close()}
+
+$('h0').onclick=()=>point(0);$('h1').onclick=()=>point(1);
+$('undo').onclick=()=>{S.h=S.h.slice(0,-1);store();draw()};
+$('menu').onclick=open;$('close').onclick=()=>$('dlg').close();
+for(const t of[0,1])$('n'+t).oninput=e=>{S.names[t]=e.target.value.trim()||['Nosotros','Ellos'][t];store();draw()};
+for(const k of['sets','deuce','third','first'])$(k).onchange=e=>{S.next[k]=/^\d+$/.test(e.target.value)?+e.target.value:e.target.value;if(!S.h)S.cfg={...S.next};store();draw()};
+$('new').onclick=()=>{if(S.h&&!ask){ask=1;$('new').textContent='¿Seguro? Se pierde este partido';return}fresh()};
+$('save').onclick=()=>{const r=play(S.h,S.cfg),d=new Date();
+  S.log.unshift({n:[...S.names],d:d.toLocaleDateString('es-AR',{day:'numeric',month:'numeric',year:'numeric'}),s:score(r)||'0-0',m:S.note.trim()});S.log=S.log.slice(0,500);fresh()};
+$('note').oninput=e=>{S.note=e.target.value;store()};
+$('list').onclick=e=>{const{i,e:n}=e.target.dataset;
+  if(n!=null){del=-1;ed=ed==n?-1:+n;logs();if(ed>=0)$('list').querySelector('textarea').focus()}
+  else if(i!=null){if(del!=i)del=+i;else{S.log.splice(+i,1);ed=del=-1;store()}logs()}};
+$('list').oninput=e=>{S.log[e.target.dataset.n].m=e.target.value;store()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.h)awake()});
+
+const start=d=>{
+  try{d=JSON.parse(localStorage.getItem(KEY))||d}catch(e){}
+  if(d&&typeof d.h=='string'&&Array.isArray(d.names))S={...base(),...d};
+  if(!S.cfg)S.cfg={...S.next};draw()};
+const hot=window.claude?.hot;hot?.snapshot(()=>S);
+hot?.ready?hot.ready(start):start(hot?.data);
+
+/* PWA: pantalla prendida desde que se abre con un partido en juego o con el primer toque, y uso sin internet. */
+if(S.h)awake();
+document.addEventListener('click',awake);
+if(matchMedia('(display-mode: standalone)').matches)navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
