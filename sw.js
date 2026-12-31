@@ -1,5 +1,3 @@
-/* Abre siempre desde la copia guardada en el celular (con o sin internet) y, si hay
-   conexión, la actualiza por detrás: un cambio subido se ve la segunda vez que se abre. */
 const CACHE = 'padel-contador-v1';
 const FILES = [
   './',
@@ -24,7 +22,6 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  // En github.io otras páginas del mismo usuario comparten el almacenamiento: sólo se borran las copias propias.
   e.waitUntil(caches.keys()
     .then(ks => Promise.all(ks.filter(k => k.startsWith('padel-contador-') && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
